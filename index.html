@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2026 个人目标追踪</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f0f1a;--panel:#1a1a2e;--card:#16213e;--accent:#e94560;--gold:#f5c518;--green:#00d2a0;--blue:#4facfe;--purple:#c471ed;--text:#e0e0e0;--text2:#8892b0;--border:#2a2a4a}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+.header{text-align:center;padding:24px 16px 16px;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border-bottom:1px solid var(--border)}
+.header-year{font-size:36px;font-weight:900;background:linear-gradient(135deg,#4facfe,#c471ed);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-sub{font-size:13px;color:var(--text2);margin-top:4px}
+.header-days{font-size:12px;color:var(--text2);margin-top:8px}
+.header-days span{color:var(--accent);font-weight:700}
+.progress-bar-wrap{padding:0 16px;margin-top:12px}
+.progress-bar-bg{height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#4facfe,#c471ed)}
+.progress-bar-text{font-size:11px;color:var(--text2);margin-top:4px;text-align:right}
+
+/* Nav */
+.nav{display:flex;gap:4px;padding:12px 16px;position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border)}
+.nav-btn{flex:1;padding:8px 4px;border:none;border-radius:10px;background:var(--panel);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.nav-btn.active{background:var(--accent);color:#fff}
+.nav-btn .nav-icon{font-size:16px;display:block}
+
+/* Sections */
+.section{display:none;padding:16px}
+.section.active{display:block}
+
+/* Goal Card */
+.goal-card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;border-left:4px solid var(--accent);position:relative;transition:transform .2s}
+.goal-card:hover{transform:translateX(2px)}
+.goal-card[data-color="blue"]{border-left-color:var(--blue)}
+.goal-card[data-color="gold"]{border-left-color:var(--gold)}
+.goal-card[data-color="green"]{border-left-color:var(--green)}
+.goal-card[data-color="purple"]{border-left-color:var(--purple)}
+.goal-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.goal-icon{font-size:22px}
+.goal-name{font-size:15px;font-weight:700;flex:1}
+.goal-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.1);color:var(--text2)}
+.goal-progress{font-size:12px;color:var(--text2);margin-bottom:8px}
+.goal-progress-bar-bg{height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:4px}
+.goal-progress-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.goal-sub{font-size:11px;color:var(--text2);margin-top:8px}
+.goal-milestone{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.milestone-chip{font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid;opacity:.5;transition:.2s}
+.milestone-chip.done{opacity:1;text-decoration:line-through}
+.goal-detail-btn{font-size:11px;color:var(--accent);cursor:pointer;margin-top:8px;display:inline-block}
+
+/* Phase tags */
+.phase-tag{font-size:10px;padding:2px 8px;border-radius:8px;background:var(--accent);color:#fff;margin-left:auto}
+
+/* Month grid */
+.month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.month-cell{text-align:center;padding:8px 4px;border-radius:8px;background:var(--panel);border:1px solid var(--border);font-size:10px;cursor:pointer;transition:.2s;position:relative}
+.month-cell:hover{background:var(--card)}
+.month-cell.done{border-color:var(--green);background:rgba(0,210,160,.15)}
+.month-cell .month-num{font-size:12px;font-weight:700;color:var(--text)}
+.month-cell .month-label{color:var(--text2);margin-top:2px}
+
+/* Log form */
+.log-form{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+.log-form h3{font-size:14px;margin-bottom:12px;color:var(--accent)}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-size:14px;outline:none;transition:border .2s}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{resize:none;height:60px}
+.btn-row{display:flex;gap:8px}
+.btn{flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;text-align:center}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:active{opacity:.8}
+.btn-secondary{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:active{opacity:.8}
+
+/* Check-in record */
+.checkin-list{margin-top:16px}
+.checkin-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.checkin-item:last-child{border-bottom:none}
+.checkin-date{font-size:11px;color:var(--text2);width:50px;text-align:center}
+.checkin-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.checkin-text{flex:1;font-size:12px}
+.checkin-goal{font-size:10px;color:var(--accent)}
+
+/* Calendar */
+.calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calendar-title{font-size:16px;font-weight:700}
+.calendar-nav{display:flex;gap:8px}
+.calendar-nav button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calendar-day-name{font-size:10px;color:var(--text2);padding:6px 0}
+.calendar-day{font-size:12px;padding:8px 4px;border-radius:8px;cursor:pointer;transition:.2s;position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.calendar-day:hover{background:var(--panel)}
+.calendar-day.empty{visibility:hidden}
+.calendar-day.today{background:rgba(233,69,96,.2);color:var(--accent);font-weight:700}
+.calendar-day.has-log{background:rgba(0,210,160,.15);border:1px solid var(--green)}
+.calendar-day .log-count{position:absolute;bottom:2px;right:2px;font-size:8px;color:var(--green)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;z-index:2000;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Milestone detail */
+.milestone-list{margin-top:12px}
+.milestone-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.milestone-item:last-child{border-bottom:none}
+.milestone-check{width:18px;height:18px;border:2px solid var(--border);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.milestone-check.done{border-color:var(--green);background:var(--green);color:#fff}
+.milestone-check.done::after{content:'✓'}
+.milestone-name.done{text-decoration:line-through;color:var(--text2)}
+
+/* Footer tips */
+.footer-tip{text-align:center;font-size:11px;color:var(--text2);padding:16px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-year">2026</div>
+  <div class="header-sub">个人目标追踪</div>
+  <div class="header-days">距离元旦还剩 <span id="daysLeft">—</span> 天 · 今年已过 <span id="daysPassed">—</span> 天</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="totalProgress" style="width:0%"></div>
+    </div>
+    <div class="progress-bar-text" id="totalProgressText">总完成 0%</div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('goals')">
+    <span class="nav-icon">🎯</span>目标
+  </button>
+  <button class="nav-btn" onclick="switchTab('today')">
+    <span class="nav-icon">📋</span>今日
+  </button>
+  <button class="nav-btn" onclick="switchTab('log')">
+    <span class="nav-icon">✏️</span>打卡
+  </button>
+  <button class="nav-btn" onclick="switchTab('calendar')">
+    <span class="nav-icon">📅</span>日历
+  </button>
+  <button class="nav-btn" onclick="switchTab('stats')">
+    <span class="nav-icon">📊</span>统计
+  </button>
+</div>
+
+<!-- 目标总览 -->
+<div class="section active" id="sec-goals"></div>
+
+<!-- 今日待办 -->
+<div class="section" id="sec-today"></div>
+
+<!-- 打卡记录 -->
+<div class="section" id="sec-log"></div>
+
+<!-- 日历 -->
+<div class="section" id="sec-calendar">
+  <div class="calendar-header">
+    <button class="calendar-nav" onclick="calNav(-1)">◀</button>
+    <div class="calendar-title" id="calTitle"></div>
+    <button class="calendar-nav" onclick="calNav(1)">▶</button>
+  </div>
+  <div class="calendar-grid" id="calGrid"></div>
+</div>
+
+<!-- 统计 -->
+<div class="section" id="sec-stats"></div>
+
+<!-- 详情弹窗 -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 数据定义 =====
+const GOALS = [
+  {
+    id:'english', icon:'🇬🇧', name:'英语托业 + TED背诵',
+    color:'blue',
+    total:100, current:0,
+    unit:'分目标800+',
+    desc:'托业目标800分 + TED背诵10篇',
+    currentPhase:'词汇筑基期',
+    phases:[
+      {name:'词汇筑基',month:'1-2月',desc:'每天30个核心词汇'},
+      {name:'听力攻坚',month:'3月',desc:'每天1篇托业听力'},
+      {name:'阅读突破',month:'4月',desc:'每天2篇阅读'},
+      {name:'语法冲刺',month:'5月',desc:'专项语法训练'},
+      {name:'TED背诵',month:'1-6月',desc:'每月1-2篇，6月完成10篇'},
+      {name:'模考冲刺',month:'6-7月',desc:'每周1套全真模考'},
+      {name:'实战考试',month:'8月',desc:'参加正式托业考试'}
+    ],
+    milestones:[
+      {id:'m1',name:'词汇第1轮（1月完成）',done:false},
+      {id:'m2',name:'词汇第2轮（2月完成）',done:false},
+      {id:'m3',name:'听力专项完成',done:false},
+      {id:'m4',name:'TED背诵 5篇',done:false},
+      {id:'m5',name:'TED背诵 10篇',done:false},
+      {id:'m6',name:'阅读正确率>70%',done:false},
+      {id:'m7',name:'模考均分>780',done:false},
+      {id:'m8',name:'正式考试目标800+',done:false}
+    ],
+    checkinHint:'今日学习了什么？（如：背了30个词汇 / 做完一套听力）'
+  },
+  {
+    id:'ai', icon:'🤖', name:'AI产品上架赚10元',
+    color:'purple',
+    total:100, current:0,
+    unit:'产品上架',
+    desc:'至少一个AI产品上架赚到第一笔钱',
+    currentPhase:'选品调研期',
+    phases:[
+      {name:'选品调研',month:'1-2月',desc:'确定产品方向'},
+      {name:'技术开发',month:'3-5月',desc:'开发+调试+内测'},
+      {name:'提交审核',month:'6月',desc:'提交上架申请'},
+      {name:'正式运营',month:'7月起',desc:'运营并赚到第一笔'}
+    ],
+    milestones:[
+      {id:'m1',name:'确定产品方向',done:false},
+      {id:'m2',name:'完成产品设计稿',done:false},
+      {id:'m3',name:'MVP版本开发完成',done:false},
+      {id:'m4',name:'内部测试通过',done:false},
+      {id:'m5',name:'提交上架审核',done:false},
+      {id:'m6',name:'审核通过上线',done:false},
+      {id:'m7',name:'获得第一个用户',done:false},
+      {id:'m8',name:'赚到第一笔收入',done:false}
+    ],
+    checkinHint:'今日产品进展？（如：完成了XX功能 / 提交了审核）'
+  },
+  {
+    id:'calligraphy', icon:'🖌️', name:'毛笔字100天写对联',
+    color:'gold',
+    total:100, current:0,
+    unit:'天/100天',
+    desc:'坚持练习毛笔字100天，能写一幅对联',
+    currentPhase:'基础笔画期',
+    phases:[
+      {name:'基础笔画',month:'1-2月',desc:'永字八法，每天30分钟'},
+      {name:'独体字',month:'3-4月',desc:'常用独体字结构'},
+      {name:'合体字',month:'5-7月',desc:'左右/上下结构'},
+      {name:'对联专项',month:'8-12月',desc:'春联常用字，完成对联'}
+    ],
+    milestones:[
+      {id:'m1',name:'完成笔画基础（第30天）',done:false},
+      {id:'m2',name:'完成独体字练习（第50天）',done:false},
+      {id:'m3',name:'完成合体字练习（第80天）',done:false},
+      {id:'m4',name:'掌握对联常用字（第90天）',done:false},
+      {id:'m5',name:'完成第一幅对联',done:false}
+    ],
+    checkinHint:'今日练习了什么？（如：永字八法 / 横竖撇捺 / XX字练习）'
+  },
+  {
+    id:'swim', icon:'🏊', name:'游泳20次/年',
+    color:'green',
+    total:20, current:0,
+    unit:'次/20次',
+    desc:'全年游泳至少20次',
+    currentPhase:'按计划推进',
+    phases:[
+      {name:'上半年',month:'1-6月',desc:'每月2次，共12次'},
+      {name:'暑期加强',month:'7-8月',desc:'每月3次，共6次'},
+      {name:'下半年',month:'9-12月',desc:'每月2次，共8次'}
+    ],
+    milestones:[
+      {id:'m1',name:'第5次游泳',done:false},
+      {id:'m2',name:'第10次游泳',done:false},
+      {id:'m3',name:'第15次游泳',done:false},
+      {id:'m4',name:'完成20次目标',done:false}
+    ],
+    checkinHint:'今日游泳了吗？游了多少米？感觉如何？'
+  }
+];
+
+// ===== Storage =====
+function loadData(){
+  const d = localStorage.getItem('target2026');
+  if(d){
+    const parsed = JSON.parse(d);
+    // Merge with defaults (in case new fields added)
+    parsed.logs = parsed.logs || [];
+    return parsed;
+  }
+  return {goals:GOALS, logs:[]};
+}
+
+function saveData(data){
+  localStorage.setItem('target2026', JSON.stringify(data));
+}
+
+// ===== Core calc =====
+function calcGoalProgress(goal){
+  if(goal.id === 'english'){
+    // Based on milestones
+    const done = goal.milestones.filter(m=>m.done).length;
+    return Math.round(done / goal.milestones.length * 100);
+  }
+  if(goal.id === 'ai'){
+    const done = goal.milestones.filter(m=>m.done).length;
+    return Math.round(done / goal.milestones.length * 100);
+  }
+  if(goal.id === 'calligraphy'){
+    // Based on checkin count (100 days = 100%)
+    const days = (data.logs.filter(l=>l.goalId==='calligraphy').length);
+    return Math.min(100, Math.round(days));
+  }
+  if(goal.id === 'swim'){
+    return Math.round(goal.current / goal.total * 100);
+  }
+  return 0;
+}
+
+function updateGoalStats(){
+  const d = loadData();
+  d.goals.forEach(g => {
+    if(g.id==='swim'){
+      g.current = d.logs.filter(l=>l.goalId==='swim').length;
+    }
+    if(g.id==='calligraphy'){
+      g.current = d.logs.filter(l=>l.goalId==='calligraphy').length;
+    }
+    g._progress = calcGoalProgress(g);
+  });
+  data = d;
+}
+
+var data = loadData();
+var calYear, calMonth;
+
+function init(){
+  updateGoalStats();
+  renderDays();
+  renderGoals();
+  renderToday();
+  renderLog();
+  initCalendar();
+  renderStats();
+}
+
+// ===== Days calc =====
+function renderDays(){
+  const now = new Date();
+  const start = new Date(2026,0,1);
+  const end = new Date(2026,11,31);
+  const diff = Math.floor((end - start) / 86400000) + 1;
+  const passed = Math.floor((now - start) / 86400000);
+  document.getElementById('daysLeft').textContent = diff - passed;
+  document.getElementById('daysPassed').textContent = passed;
+  const totalP = Math.round((data.goals.reduce((s,g)=>s+(g._progress||0),0)) / data.goals.length);
+  document.getElementById('totalProgress').style.width = totalP+'%';
+  document.getElementById('totalProgressText').textContent = '总完成 '+totalP+'%';
+}
+
+// ===== Render goals =====
+function renderGoals(){
+  const sec = document.getElementById('sec-goals');
+  sec.innerHTML = data.goals.map(g=>`
+    <div class="goal-card" data-color="${g.color}" onclick="openGoalDetail('${g.id}')">
+      <div class="goal-card-header">
+        <span class="goal-icon">${g.icon}</span>
+        <span class="goal-name">${g.name}</span>
+        <span class="phase-tag">${g.currentPhase}</span>
+      </div>
+      <div class="goal-progress">
+        ${g._progress || 0}% · ${g.current || 0}${g.unit}
+      </div>
+      <div class="goal-progress-bar-bg">
+        <div class="goal-progress-bar-fill" style="width:${g._progress || 0}%;background:var(--${g.color})"></div>
+      </div>
+      <div class="goal-milestone">
+        ${g.milestones.slice(0,4).map(m=>`<span class="milestone-chip" style="border-color:var(--${g.color});color:var(--${g.color})" class="${m.done?'done':''}">${m.done?'✓':'○'} ${m.name}</span>`).join('')}
+      </div>
+      <div class="goal-detail-btn">查看详情 →</div>
+    </div>
+  `).join('');
+}
+
+// ===== Goal detail =====
+function openGoalDetail(id){
+  const g = data.goals.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent = g.icon+' '+g.name;
+  document.getElementById('modalContent').innerHTML = `
+    <p style="font-size:12px;color:var(--text2);margin-bottom:12px">${g.desc}</p>
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span>当前进度</span><span>${g._progress || 0}%</span>
+      </div>
+      <div class="goal-progress-bar-bg" style="height:10px">
+        <div class="goal-progress-bar-fill" style="width:${g._progress || 0}%;background:var(--${g.color})"></div>
+      </div>
+    </div>
+    <h4 style="font-size:13px;margin-bottom:8px;color:var(--accent)">📌 阶段计划</h4>
+    <div class="milestone-list">
+      ${g.phases.map(p=>`
+        <div class="milestone-item">
+          <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,.1);border-radius:4px;color:var(--text2)">${p.month}</span>
+          <div>
+            <div style="font-weight:700;font-size:12px">${p.name}</div>
+            <div style="font-size:11px;color:var(--text2)">${p.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <h4 style="font-size:13px;margin:16px 0 8px;color:var(--accent)">🏆 里程碑</h4>
+    <div class="milestone-list">
+      ${g.milestones.map(m=>`
+        <div class="milestone-item" onclick="toggleMilestone('${g.id}','${m.id}')">
+          <div class="milestone-check ${m.done?'done':''}"></div>
+          <span class="milestone-name ${m.done?'done':''}">${m.name}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('modal').classList.add('show');
+}
+
+function toggleMilestone(goalId, mId){
+  const g = data.goals.find(x=>x.id===goalId);
+  const m = g.milestones.find(x=>x.id===mId);
+  m.done = !m.done;
+  g._progress = calcGoalProgress(g);
+  saveData(data);
+  openGoalDetail(goalId);
+  renderGoals();
+  renderDays();
+  renderStats();
+}
+
+// ===== Today section =====
+function renderToday(){
+  const sec = document.getElementById('sec-today');
+  const today = new Date().toISOString().split('T')[0];
+  const todayLogs = data.logs.filter(l=>l.date===today);
+  const todayGoals = todayLogs.map(l=>l.goalId);
+  const remaining = data.goals.filter(g=>!todayGoals.includes(g.id));
+
+  sec.innerHTML = `
+    <h2 style="font-size:16px;margin-bottom:16px">📅 今日 · ${today}</h2>
+    ${todayLogs.length>0?`<div style="font-size:12px;color:var(--green);margin-bottom:12px">✅ 已完成 ${todayLogs.length} 项</div>`:''}
+    ${remaining.length>0?`
+      <div style="margin-bottom:16px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">📝 今日待办（${remaining.length}项）</div>
+        ${remaining.map(g=>`
+          <div style="background:var(--card);border-radius:12px;padding:14px;margin-bottom:8px;border-left:3px solid var(--${g.color})">
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">${g.icon} ${g.name}</div>
+            <div style="font-size:11px;color:var(--text2);margin-bottom:10px">${g.checkinHint}</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="quickCheckin('${g.id}')">✅ 打卡完成</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `:'<div style="text-align:center;padding:32px;color:var(--green);font-size:14px">🎉 今日目标全部完成！</div>'}
+    <div style="font-size:12px;color:var(--text2);margin-top:16px;padding:12px;background:var(--panel);border-radius:8px">
+      <div style="margin-bottom:6px;font-weight:700">💡 本月关键任务</div>
+      <div>🇬🇧 英语：每天背30个词汇</div>
+      <div>🤖 AI：确定产品方向</div>
+      <div>🖌️ 书法：练习基础笔画</div>
+      <div>🏊 游泳：本月完成2次</div>
+    </div>
+  `;
+}
+
+function quickCheckin(goalId){
+  const g = data.goals.find(x=>x.id===goalId);
+  const today = new Date().toISOString().split('T')[0];
+  const log = {
+    date: today,
+    goalId: goalId,
+    text: g.checkinHint,
+    time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
+  };
+  data.logs.unshift(log);
+  if(g.id==='swim') g.current = (g.current||0)+1;
+  if(g.id==='calligraphy') g.current = (g.current||0)+1;
+  g._progress = calcGoalProgress(g);
+  saveData(data);
+  showToast('✅ 打卡成功！');
+  renderToday();
+  renderGoals();
+  renderDays();
+  renderLog();
+  renderCalendar(calYear, calMonth);
+  renderStats();
+}
+
+// ===== Log section =====
+function renderLog(){
+  const sec = document.getElementById('sec-log');
+  const goalMap = {};
+  data.goals.forEach(g=>goalMap[g.id]=g);
+
+  const logs = data.logs.slice(0,50);
+  sec.innerHTML = `
+    <h2 style="font-size:16px;margin-bottom:16px">✏️ 打卡记录（共${data.logs.length}条）</h2>
+    <div class="checkin-list">
+      ${logs.length===0?'<div style="text-align:center;color:var(--text2);padding:32px;font-size:13px">还没有打卡记录，开始行动吧！</div>':''}
+      ${logs.map(l=>`
+        <div class="checkin-item">
+          <div class="checkin-dot" style="background:var(--${goalMap[l.goalId]?.color||'accent'})"></div>
+          <div>
+            <div class="checkin-text">${l.text}</div>
+            <div style="display:flex;gap:8px;margin-top:2px">
+              <span class="checkin-goal">${goalMap[l.goalId]?.icon||''} ${goalMap[l.goalId]?.name||l.goalId}</span>
+              <span style="font-size:10px;color:var(--text2)">${l.time}</span>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ===== Calendar =====
+function initCalendar(){
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  renderCalendar(calYear, calMonth);
+}
+
+function calNav(dir){
+  calMonth += dir;
+  if(calMonth>11){calMonth=0;calYear++}
+  if(calMonth<0){calMonth=11;calYear--}
+  renderCalendar(calYear, calMonth);
+}
+
+function renderCalendar(year, month){
+  const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  document.getElementById('calTitle').textContent = year+'年 '+months[month];
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = ['日','一','二','三','四','五','六'].map(d=>`<div class="calendar-day-name">${d}</div>`).join('');
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  let html='';
+  for(let i=0;i<firstDay;i++) html+='<div class="calendar-day empty"></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayLogs = data.logs.filter(l=>l.date===dateStr);
+    const isToday = dateStr===todayStr;
+    const hasLog = dayLogs.length>0;
+    html+=`<div class="calendar-day${isToday?' today':''}${hasLog?' has-log':''}" onclick="showDayLogs('${dateStr}')">
+      ${d}
+      ${hasLog?`<span class="log-count">${dayLogs.length}</span>`:''}
+    </div>`;
+  }
+  grid.innerHTML = ['日','一','二','三','四','五','六'].map(d=>`<div class="calendar-day-name">${d}</div>`).join('') + html;
+}
+
+function showDayLogs(dateStr){
+  const logs = data.logs.filter(l=>l.date===dateStr);
+  const goalMap={};
+  data.goals.forEach(g=>goalMap[g.id]=g);
+  document.getElementById('modalTitle').textContent = '📅 '+dateStr+' 打卡';
+  document.getElementById('modalContent').innerHTML = logs.length===0?
+    '<div style="text-align:center;color:var(--text2);padding:20px">这天还没有打卡记录</div>':
+    logs.map(l=>`
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:12px">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${goalMap[l.goalId]?.color||'accent'});margin-right:8px"></span>
+        <span style="color:var(--text2)">${goalMap[l.goalId]?.icon} ${goalMap[l.goalId]?.name}</span>
+        <div style="margin:4px 0 0 16px;color:var(--text)">${l.text}</div>
+        <div style="font-size:10px;color:var(--text2);margin-left:16px">${l.time}</div>
+      </div>
+    `).join('');
+  document.getElementById('modal').classList.add('show');
+}
+
+// ===== Stats =====
+function renderStats(){
+  const sec = document.getElementById('sec-stats');
+  const goalMap={};
+  data.goals.forEach(g=>goalMap[g.id]=g);
+
+  // Month grid for year
+  const year=2026;
+  const monthGrid=[];
+  for(let m=0;m<12;m++){
+    const days=new Date(year,m+1,0).getDate();
+    let count=0;
+    for(let d=1;d<=days;d++){
+      const ds=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if(data.logs.find(l=>l.date===ds)) count++;
+    }
+    monthGrid.push({month:m+1,days,count});
+  }
+
+  const months=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  const thisMonth = new Date().getMonth()+1;
+  const monthLogs = data.logs.filter(l=>{
+    const m = parseInt(l.date.split('-')[1]);
+    return m===thisMonth;
+  });
+
+  sec.innerHTML=`
+    <h2 style="font-size:16px;margin-bottom:16px">📊 2026 统计</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <div style="background:var(--card);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:24px;font-weight:900;color:var(--accent)">${data.logs.length}</div>
+        <div style="font-size:11px;color:var(--text2)">总打卡次数</div>
+      </div>
+      <div style="background:var(--card);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:24px;font-weight:900;color:var(--green)">${data.goals.reduce((s,g)=>s+(g._progress||0),0)/data.goals.length|0}%</div>
+        <div style="font-size:11px;color:var(--text2)">平均完成度</div>
+      </div>
+      <div style="background:var(--card);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:24px;font-weight:900;color:var(--blue)">${data.logs.filter(l=>l.goalId==='english').length}</div>
+        <div style="font-size:11px;color:var(--text2)">英语打卡</div>
+      </div>
+      <div style="background:var(--card);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:24px;font-weight:900;color:var(--gold)">${data.logs.filter(l=>l.goalId==='calligraphy').length}</div>
+        <div style="font-size:11px;color:var(--text2)">书法打卡/100天</div>
+      </div>
+      <div style="background:var(--card);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:24px;font-weight:900;color:var(--purple)">${data.logs.filter(l=>l.goalId==='ai').length}</div>
+        <div style="font-size:11px;color:var(--text2)">AI产品进展</div>
+      </div>
+      <div style="background:var(--card);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:24px;font-weight:900;color:var(--green)">${data.logs.filter(l=>l.goalId==='swim').length}/20</div>
+        <div style="font-size:11px;color:var(--text2)">游泳次数</div>
+      </div>
+    </div>
+    <h3 style="font-size:14px;margin-bottom:8px;color:var(--accent)">📅 月度打卡热力图</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      ${monthGrid.map(m=>`
+        <div style="background:var(--panel);border-radius:8px;padding:10px;text-align:center;border:1px solid ${m.count>0?'var(--green)':'var(--border)'}">
+          <div style="font-size:11px;font-weight:700">${months[m.month-1]}</div>
+          <div style="font-size:20px;font-weight:900;color:${m.count>0?'var(--green)':'var(--text2)'}">${m.count}</div>
+          <div style="font-size:9px;color:var(--text2)">天打卡</div>
+        </div>
+      `).join('')}
+    </div>
+    <h3 style="font-size:14px;margin:16px 0 8px;color:var(--accent)">🏆 各目标里程碑</h3>
+    ${data.goals.map(g=>`
+      <div style="background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span>${g.icon}</span>
+          <span style="font-size:13px;font-weight:700">${g.name}</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--${g.color})">${g._progress||0}%</span>
+        </div>
+        <div class="goal-progress-bar-bg">
+          <div class="goal-progress-bar-fill" style="width:${g._progress||0}%;background:var(--${g.color})"></div>
+        </div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">
+          ${g.milestones.map(m=>`<span style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid var(--${g.color});color:var(--${g.color});${m.done?'opacity:1':'opacity:.4'}">${m.done?'✓':'○'} ${m.name}</span>`).join('')}
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ===== Tab switch =====
+function switchTab(name){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelector(`.nav-btn:nth-child(${['goals','today','log','calendar','stats'].indexOf(name)+1})`).classList.add('active');
+  document.getElementById('sec-'+name).classList.add('active');
+  if(name==='today') renderToday();
+  if(name==='log') renderLog();
+  if(name==='calendar') renderCalendar(calYear,calMonth);
+  if(name==='stats') renderStats();
+}
+
+// ===== Modal =====
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+}
+document.getElementById('modal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+// ===== Toast =====
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ===== Init =====
+init();
+</script>
+</body>
+</html>
